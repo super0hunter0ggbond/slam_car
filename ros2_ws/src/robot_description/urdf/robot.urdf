@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+<!--
+  圆形差速小车（2026-11 改车后），数据来自 robot_ws/src/改后的数据.md
+
+  base_link：两驱动轮轴线中点，高度为轮心（离地 3.34cm）。x 朝车头，y 朝左，z 朝上。
+  尺寸（米）：
+    车身：圆柱，半径 0.12（直径 24cm），车顶离地 0.15
+    驱动轮：直径 0.0668（已标定），轮宽 0.0265，轮距 0.2025 = (外侧 22.9 + 内侧 17.6) / 2
+    万向轮：前后各一个，距轮轴 0.09
+    雷达 N10_P：轮轴正上方 0.13，0° 朝车头
+    IMU：轮轴正上方 0.08，正装，x 朝车头
+  车身外形只是近似的显示模型，导航避障用 Nav2 参数里的 footprint。
+-->
+<robot name="orangepi_diff_car">
+
+  <material name="shell"><color rgba="0.62 0.75 0.82 1.0"/></material>
+  <material name="tire"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="caster"><color rgba="0.8 0.8 0.8 1.0"/></material>
+  <material name="lidar"><color rgba="0.25 0.25 0.25 1.0"/></material>
+  <material name="imu"><color rgba="0.1 0.5 0.1 1.0"/></material>
+
+  <!-- 车身：离地 0.015 ~ 0.15，相对 base_link 为 -0.0184 ~ +0.1166，中心 z=0.0491 -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.0491" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.135"/></geometry>
+      <material name="shell"/>
+    </visual>
+    <!-- 车头标记：一个小方块，方便在 RViz 里看出朝向 -->
+    <visual>
+      <origin xyz="0.105 0 0.118" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.04 0.004"/></geometry>
+      <material name="imu"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0491" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.12" length="0.135"/></geometry>
+    </collision>
+  </link>
+
+  <!-- 地面投影，Nav2 等工具常用；在 base_link 正下方轮心高度处 -->
+  <link name="base_footprint"/>
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0 0 -0.0334" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 驱动轮：圆柱轴线沿 y，绕 y 轴转动。关节角度由 mcu_serial_node 根据编码器发布到 /joint_states -->
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0334" length="0.0265"/></geometry>
+      <material name="tire"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0334" length="0.0265"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000017" ixy="0" ixz="0" iyy="0.000028" iyz="0" izz="0.000017"/>
+    </inertial>
+  </link>
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <origin xyz="0 0.10125 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0334" length="0.0265"/></geometry>
+      <material name="tire"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.0334" length="0.0265"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.000017" ixy="0" ixz="0" iyy="0.000028" iyz="0" izz="0.000017"/>
+    </inertial>
+  </link>
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <origin xyz="0 -0.10125 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- 万向轮：前后各一，距轮轴 0.09。用小球近似，球底贴地（离 base_link -0.0334） -->
+  <link name="front_caster_link">
+    <visual>
+      <geometry><sphere radius="0.0125"/></geometry>
+      <material name="caster"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.0125"/></geometry>
+    </collision>
+  </link>
+  <joint name="front_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="front_caster_link"/>
+    <origin xyz="0.09 0 -0.0209" rpy="0 0 0"/>
+  </joint>
+
+  <link name="rear_caster_link">
+    <visual>
+      <geometry><sphere radius="0.0125"/></geometry>
+      <material name="caster"/>
+    </visual>
+    <collision>
+      <geometry><sphere radius="0.0125"/></geometry>
+    </collision>
+  </link>
+  <joint name="rear_caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="rear_caster_link"/>
+    <origin xyz="-0.09 0 -0.0209" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 雷达：laser_link 原点在扫描平面上，0° 朝车头。名字与 lslidar 驱动的 frame_id 一致 -->
+  <link name="laser_link">
+    <visual>
+      <origin xyz="0 0 -0.012" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.025" length="0.036"/></geometry>
+      <material name="lidar"/>
+    </visual>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_link"/>
+    <origin xyz="0 0 0.13" rpy="0 0 0"/>
+  </joint>
+
+  <!-- IMU：正装，x 朝车头。名字与 mcu_serial_node 的 imu_frame 一致 -->
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.02 0.015 0.003"/></geometry>
+      <material name="imu"/>
+    </visual>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.08" rpy="0 0 0"/>
+  </joint>
+
+</robot>

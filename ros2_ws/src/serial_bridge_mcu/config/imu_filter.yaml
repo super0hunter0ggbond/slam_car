@@ -1,0 +1,13 @@
+imu_filter:
+  ros__parameters:
+    use_mag: false             # 六轴 IMU，没有磁力计
+    world_frame: enu           # ROS 标准：x 东 y 北 z 上
+    # 不发布 TF：odom->base_link 由底盘节点负责，imu_link 的安装位置由静态 TF 给出，
+    # 这里再发会让 imu_link 有两个父坐标系
+    publish_tf: false
+    remove_gravity_vector: false
+    # 融合增益：越大越相信加速度计（倾角收敛快但受振动和加减速干扰大），
+    # 越小越相信陀螺（平滑但收敛慢）。0.1 是默认值，可按实际效果调整
+    gain: 0.1
+    zeta: 0.0                  # 陀螺零偏漂移补偿，M0 已扣零偏，先保持 0
+    publish_debug_topics: false

@@ -1,0 +1,21 @@
+# 可选：把雷达的 USB 虚拟串口固定成 /dev/lslidar
+#
+# 为什么要它：驱动参数里默认写死的是 by-id 名字
+#   /dev/serial/by-id/usb-1a86_USB_Single_Serial_5A6D010963-if00
+# 换一台雷达这串号就变了，得改 yaml 重新编译。装了这个规则以后，
+# 把 yaml 里的 serial_port_ 改成 /dev/lslidar 就永远不用再改。
+#
+# 安装：
+#   sudo cp tools/99-lslidar.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   ls -l /dev/lslidar
+#
+# 确认你的雷达 VID:PID（插上雷达后执行）：
+#   lsusb | grep -i '1a86'
+#   # 或用更保险的写法：按 by-id 名字打软链接
+#   udevadm info -q property -n /dev/ttyUSB0 | grep -E 'ID_VENDOR_ID|ID_MODEL_ID|ID_SERIAL'
+
+# CH340/CH343 常见组合。只匹配 VID，避免同一台机器上多个 USB 串口互相抢名字；
+# 若板上还有别的 1a86 设备，请把 idProduct 也写死。
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", SYMLINK+="lslidar", MODE="0666", GROUP="dialout"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="lslidar", MODE="0666", GROUP="dialout"

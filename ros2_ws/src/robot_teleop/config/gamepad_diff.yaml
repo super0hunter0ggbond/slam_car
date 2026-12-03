@@ -1,0 +1,36 @@
+# 塔克手柄遥控差速小车（蓝牙或 2.4G 接收器都可用）
+#
+# 操作：按住 LB
+#   左摇杆上下 = 线速度：向上前进、向下后退，满杆 ±100 rpm（0.3498 m/s）
+#   右摇杆左右 = 角速度：向左推为正（左转），向右推为负（右转）
+#                一离开中位就是 45°/s，推满 90°/s
+#   两个摇杆可以同时推（边走边转）。松开 LB 立即停车。
+#
+# 使用 joy 包的 game_controller_node（SDL GameController 标准映射），
+# 不管手柄走蓝牙还是 2.4G，编号都一样：
+#   axes:    0 左摇杆左右  1 左摇杆上下  2 右摇杆左右  3 右摇杆上下  4 LT  5 RT
+#            摇杆向上/向左为正（+1.0），向下/向右为负（-1.0）；扳机松开为 0
+#   buttons: 0 A  1 B  2 X  3 Y  4 Back  5 Home  6 Start  7 左摇杆按下  8 右摇杆按下
+#            9 LB  10 RB  11~14 十字键 上下左右
+# 注意：不要换回 joy_node，蓝牙模式下 joy_node 的编号不同（axes[4] 是扳机，松开为 1.0）
+#
+# /cmd_vel 按 ROS 标准：linear.x 单位 m/s，angular.z 单位 rad/s（45°/s = 0.785，90°/s = 1.571）
+# mcu_serial_node 再换算成左右轮 rpm 下发（单位 0.1 rpm）
+
+joy_node:
+  ros__parameters:
+    deadzone: 0.05          # 摇杆回中判定。塔克摇杆精度高，官方默认 0.3 太大
+    autorepeat_rate: 20.0   # 摇杆不动时也按 20Hz 重发，保持 /cmd_vel 连续
+
+joy_teleop:
+  ros__parameters:
+    enable_button: 9            # LB，按住才发速度
+    require_enable_button: true
+
+    axis_linear: 1              # 左摇杆上下
+    linear_max: 0.3498          # m/s，满杆 = 100 rpm = 100/60 × π × 0.0668
+
+    axis_angular: 2             # 右摇杆左右
+    angular_min_dps: 45.0       # °/s，离开中位的起步角速度（小车低于此转不动）
+    angular_max_dps: 90.0       # °/s，满杆
+    stick_deadzone: 0.02        # 兜底回中阈值（joy 节点已有 deadzone）

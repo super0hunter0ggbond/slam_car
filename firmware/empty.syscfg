@@ -1,0 +1,146 @@
+/**
+ * These arguments were used when this file was generated. They will be automatically applied on subsequent loads
+ * via the GUI or CLI. Run CLI with '--help' for additional information on how to override these arguments.
+ */
+//@cliArgs --device "MSPM0G350X" --package "LQFP-64(PM)" --part "Default"
+//@v2CliArgs --device "MSPM0G3507" --package "LQFP-64(PM)"
+// @cliArgs --board /ti/boards/LP_MSPM0G3507 --rtos nortos
+
+/**
+ * Import the modules used in this configuration.
+ */
+const SYSCTL = scripting.addModule("/ti/driverlib/SYSCTL");
+const UART = scripting.addModule("/ti/driverlib/UART", {}, false);
+const uartDebug = UART.addInstance();
+const orangepiBridgeUart = UART.addInstance();
+const uartWireless = UART.addInstance();
+const PWM = scripting.addModule("/ti/driverlib/PWM", {}, false);
+const pwmLeft = PWM.addInstance();
+const pwmRight = PWM.addInstance();
+const GPIO = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const encoder = GPIO.addInstance();
+const buzzer = GPIO.addInstance();
+const rgb = GPIO.addInstance();
+const TIMER = scripting.addModule("/ti/driverlib/TIMER", {}, false);
+const speedTick = TIMER.addInstance();
+const SPI = scripting.addModule("/ti/driverlib/SPI", {}, false);
+const imuSpi = SPI.addInstance();
+const imuCs = GPIO.addInstance();
+
+/**
+ * Write custom configuration values to the imported modules.
+ */
+
+const Board = scripting.addModule("/ti/driverlib/Board", {}, false);
+
+SYSCTL.forceDefaultClkConfig = true;
+
+// 原理图 H4：PB9=SCK、PB8=PICO、PB7=POCI、PB6=片选；IMU660RC 使用模式0。
+imuSpi.$name = "IMU_SPI";
+imuSpi.targetBitRate = 1000000;
+imuSpi.frameFormat = "MOTO3";
+imuSpi.polarity = "0";
+imuSpi.phase = "0";
+imuSpi.peripheral.$assign = "SPI1";
+imuSpi.peripheral.sclkPin.$assign = "PB9";
+imuSpi.peripheral.mosiPin.$assign = "PB8";
+imuSpi.peripheral.misoPin.$assign = "PB7";
+imuCs.$name = "GPIO_IMU";
+imuCs.associatedPins[0].$name = "CS";
+imuCs.associatedPins[0].direction = "OUTPUT";
+imuCs.associatedPins[0].initialValue = "SET";
+imuCs.associatedPins[0].pin.$assign = "PB6";
+
+// TIMG0 为两轮共用的 10ms 编码器采样节拍。
+speedTick.$name = "SPEED_TICK";
+speedTick.peripheral.$assign = "TIMG0";
+speedTick.timerClkDiv = 8;
+speedTick.timerClkPrescale = 100;
+speedTick.timerPeriod = "10 ms";
+speedTick.timerMode = "PERIODIC";
+speedTick.interrupts = ["ZERO"];
+speedTick.timerStartTimer = false;
+
+// 三路外设口均为 115200、8N1，收发使用独立中断队列。
+const serialPorts = [
+    { instance: uartDebug, name: "UART_1", peripheral: "UART1", tx: "PA8", rx: "PA9" },
+    { instance: orangepiBridgeUart, name: "orangepi_bridge_uart", peripheral: "UART2", tx: "PB15", rx: "PB16" },
+    { instance: uartWireless, name: "UART_3", peripheral: "UART3", tx: "PB12", rx: "PB13" }
+];
+
+for (const port of serialPorts) {
+    const uart = port.instance;
+    uart.$name = port.name;
+    uart.targetBaudRate = 115200;
+    uart.direction = "TX_RX";
+    uart.wordLength = "8_BITS";
+    uart.parity = "NONE";
+    uart.stopBits = "ONE";
+    uart.flowControl = "NONE";
+    uart.enableFIFO = true;
+    uart.rxFifoThreshold = "DL_UART_RX_FIFO_LEVEL_ONE_ENTRY";
+    uart.txFifoThreshold = "DL_UART_TX_FIFO_LEVEL_EMPTY";
+    uart.enabledInterrupts = ["RX", "TX", "OVERRUN_ERROR", "BREAK_ERROR", "PARITY_ERROR", "FRAMING_ERROR", "NOISE_ERROR"];
+    uart.peripheral.$assign = port.peripheral;
+    uart.peripheral.txPin.$assign = port.tx;
+    uart.peripheral.rxPin.$assign = port.rx;
+}
+
+// 沿用源工程的电机引脚；32MHz/3200保持10kHz，双通道初值一致。
+const motorPorts = [
+    { instance: pwmLeft, name: "PWM_0", timer: "TIMG7", pin0: "PA26", pin1: "PA27" },
+    { instance: pwmRight, name: "PWM_1", timer: "TIMA1", pin0: "PB17", pin1: "PB18" }
+];
+for (const port of motorPorts) {
+    const pwm = port.instance;
+    pwm.$name = port.name;
+    pwm.clockDivider = 1;
+    pwm.timerCount = 3200;
+    pwm.timerStartTimer = false;
+    pwm.peripheral.$assign = port.timer;
+    pwm.peripheral.ccp0Pin.$assign = port.pin0;
+    pwm.peripheral.ccp1Pin.$assign = port.pin1;
+    pwm.PWM_CHANNEL_0.ccValue = 3197;
+    pwm.PWM_CHANNEL_1.ccValue = 3197;
+}
+
+encoder.$name = "ENCODER";
+encoder.associatedPins.create(4);
+const encoderPins = [
+    { name: "ENCODER_RA", pin: "PB4" },
+    { name: "ENCODER_RB", pin: "PB5" },
+    { name: "ENCODER_LA", pin: "PB10" },
+    { name: "ENCODER_LB", pin: "PB11" }
+];
+for (let i = 0; i < encoderPins.length; i++) {
+    const pin = encoder.associatedPins[i];
+    pin.$name = encoderPins[i].name;
+    pin.direction = "INPUT";
+    pin.interruptEn = true;
+    pin.polarity = "RISE_FALL";
+    pin.pin.$assign = encoderPins[i].pin;
+}
+
+// 沿用 26H 工程蜂鸣器接线，上电保持低电平。
+buzzer.$name = "GPIO";
+buzzer.associatedPins[0].$name = "BUZZER";
+buzzer.associatedPins[0].direction = "OUTPUT";
+buzzer.associatedPins[0].initialValue = "CLEARED";
+buzzer.associatedPins[0].pin.$assign = "PA7";
+
+// RGB 三路低电平点亮，上电先全部熄灭。
+rgb.$name = "GPIO_LED";
+rgb.associatedPins.create(3);
+const rgbPins = [
+    { name: "R", pin: "PB26" },
+    { name: "G", pin: "PB22" },
+    { name: "B", pin: "PB27" }
+];
+for (let i = 0; i < rgbPins.length; i++) {
+    const pin = rgb.associatedPins[i];
+    pin.$name = rgbPins[i].name;
+    pin.direction = "OUTPUT";
+    pin.initialValue = "SET";
+    pin.pin.$assign = rgbPins[i].pin;
+}
+

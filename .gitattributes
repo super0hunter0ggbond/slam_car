@@ -1,0 +1,30 @@
+# 统一换行：仓库里存 LF，Windows 检出时按系统转换
+* text=auto
+
+# 脚本必须 LF，否则在香橙派/WSL 上会报 "$'\r': command not found"
+*.sh    text eol=lf
+*.py    text eol=lf
+*.rules text eol=lf
+*.md    text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+package.xml    text eol=lf
+*.launch.py    text eol=lf
+*.yaml  text eol=lf
+*.urdf  text eol=lf
+*.c     text eol=lf
+*.h     text eol=lf
+*.hpp   text eol=lf
+*.s     text eol=lf
+
+# Keil / TI 的 Windows 工具链文件保持 CRLF
+*.bat   text eol=crlf
+*.uvprojx text eol=crlf
+*.uvoptx  text eol=crlf
+*.sct   text eol=crlf
+
+# 二进制
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

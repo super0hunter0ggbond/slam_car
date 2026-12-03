@@ -1,0 +1,19 @@
+# 香橙派 rockchip 内核没有编译 xpad 驱动，塔克 2.4G 接收器（045e:028e）插上后没有手柄设备。
+# 用 xboxdrv 在用户态驱动它，并模拟 xpad 的设备名和摇杆/按键顺序。
+# 安装：
+#   sudo cp xboxdrv-xtark.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now xboxdrv-xtark.service
+[Unit]
+Description=xboxdrv userspace driver for XTARK 2.4G gamepad receiver (045e:028e)
+After=multi-user.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/xboxdrv --device-by-id 045e:028e --type xbox360 --detach-kernel-driver --mimic-xpad --silent --quiet
+# 接收器没插或被拔掉时 xboxdrv 会退出，2 秒后自动重试
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

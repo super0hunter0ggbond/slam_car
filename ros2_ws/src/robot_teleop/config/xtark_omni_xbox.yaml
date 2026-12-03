@@ -1,0 +1,25 @@
+teleop_twist_joy_node:
+  ros__parameters:
+    # 1. 线速度映射（右侧摇杆控制前后与横移）
+    axis_linear:
+      x: 4        # 对应 axes[4]：右摇杆上下 -> 前后移动 (linear.x)[cite: 3]
+      y: 3        # 对应 axes[3]：右摇杆左右 -> 左右横移 (linear.y)[cite: 3]
+    scale_linear:
+      x: 0.7      # 普通模式前后最大线速度 (m/s)，保持官方默认
+      y: 0.7      # 普通模式横移最大线速度 (m/s)
+    scale_linear_turbo:
+      x: 1.5      # 加速模式前后最大线速度 (m/s)，保持官方默认
+      y: 1.5      # 加速模式横移最大线速度 (m/s)
+
+    # 2. 角速度映射（左侧摇杆左右控制转向）
+    axis_angular:
+      yaw: 0      # 对应 axes[0]：左摇杆左右 -> 原地自转 (angular.z)[cite: 3]
+    scale_angular:
+      yaw: 0.4    # 普通模式最大角速度 (rad/s)，保持官方默认
+    scale_angular_turbo:
+      yaw: 1.0    # 加速模式最大角速度 (rad/s)
+
+    # 3. 安全使能与加速按键（保持与官方 xbox 配置完全一致）
+    require_enable_button: true
+    enable_button: 4        # 对应 buttons[4]：按住 LB 键使能正常移动[cite: 3]
+    enable_turbo_button: 5  # 对应 buttons[5]：按住 RB 键进入高速模式[cite: 3]

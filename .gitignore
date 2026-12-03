@@ -1,0 +1,47 @@
+# ── TI MSPM0 SDK（约 245 MB，不入库）───────────────────────────────
+# 复刻时按 docs/02-环境搭建.md 下载 SDK，再用 tools/deploy_to_sdk.* 铺进去
+/source/
+/.metadata/
+/资料/
+
+# ── Keil 构建产物 ────────────────────────────────────────────────
+firmware/keil/Objects/
+firmware/keil/Listings/
+firmware/keil/*.map
+firmware/keil/*.log
+firmware/keil/*.build_log.htm
+*.uvguix.*
+*.uvopt.bak
+*.uvprojx.bak
+*.bak
+*.o
+*.d
+*.axf
+*.hex
+*.bin
+*.elf
+*.crf
+*.dep
+*.lnp
+*.iex
+*.dbgconf
+
+# ── Python ──────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+
+# ── ROS 2 构建产物（在 Pi 上生成）────────────────────────────────
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# ── 地图与本地标定（含真实环境信息，不入库）──────────────────────
+maps/
+*.pgm
+
+# ── 编辑器 / 系统 ────────────────────────────────────────────────
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

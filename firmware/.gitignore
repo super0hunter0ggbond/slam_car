@@ -1,0 +1,10 @@
+keil/Objects/
+keil/Listings/
+*.o
+*.d
+*.axf
+*.hex
+*.uvguix.*
+*.bak
+__pycache__/
+*.pyc

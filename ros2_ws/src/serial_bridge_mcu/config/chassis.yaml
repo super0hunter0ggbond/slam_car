@@ -1,0 +1,42 @@
+mcu_serial_node:
+  ros__parameters:
+    serial_port: /dev/ttyS1
+    baud_rate: 115200
+
+    # 底盘参数（来自 M0 工程，后续以实测标定修正）
+    wheel_diameter: 0.0668         # 轮径，米。原 0.065，2026-11-17 实推 60cm 显示 58.4cm 后修正
+    encoder_counts_per_rev: 1456.0 # 输出轴一圈的计数
+    # 左右轮接地中心距，米。必须实测后填写；为 0 时不发布 /odom、不响应 /cmd_vel
+    wheel_separation: 0.2025       # (外侧22.9cm + 内侧17.6cm) / 2，2026-11 改车后
+    max_wheel_rpm: 100.0           # 协议上限 ±100RPM
+    max_plausible_wheel_speed: 3.0 # 超过此轮速视为编码器跳变，重建基线
+
+    odom_frame: odom
+    base_frame: base_link
+    imu_frame: imu_link
+    publish_tf: true               # 以后用 EKF 融合时改为 false，由 EKF 发布 TF
+
+    # 下行控轮开关。false 时不订阅 /cmd_vel，不向 M0 发送任何数据
+    enable_drive: true
+    # 下行帧格式：
+    #   twist = 0x02 线速度(0.1RPM) + 角速度(0.01°/s)，由 M0 做角速度闭环和左右轮分配
+    #   wheel = 0x01 左右轮速度(0.1RPM)，由上位机按轮距分配（V1 原格式）
+    drive_frame: twist
+    max_linear_rpm: 150.0          # twist 模式下发线速度上限，rpm（协议上限 ±150）
+    max_angular_dps: 90.0          # twist 模式下发角速度上限，°/s（协议上限 ±90）
+    cmd_vel_timeout: 0.5           # 秒，超时停车
+    telemetry_timeout: 0.2         # 秒，超时视为链路失效
+    raw_print_period: 1.0          # 秒，终端打印原始数据的周期，0 关闭
+
+    # 静止判定：两轮编码器持续不变超过此时间（秒）视为静止
+    stationary_time: 0.5
+    # 静止时让 EKF 相信"角速度=0"，抑制陀螺零偏造成的航向漂移
+    zupt_enable: true
+    # 静止时在线估计陀螺残余零偏的时间常数（秒），0 关闭
+    gyro_bias_tau: 5.0
+
+    # IMU 噪声方差。EKF 不能用 0（会被当成绝对准确）。
+    # 陀螺：静止数据跳动约 ±0.05°/s，取标准差 0.2°/s ≈ 0.0035 rad/s 留余量，方差约 1.2e-5
+    gyro_variance: 1.2e-5
+    # 加速度：EKF 暂不使用，给一个保守值
+    accel_variance: 1.0e-3

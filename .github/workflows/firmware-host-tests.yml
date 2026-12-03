@@ -1,0 +1,48 @@
+# 固件主机侧测试（不接硬件）
+#
+# 把真实 driver/app/math 源码 + tests/mock_*.h（假冒 ti_msp_dl_config.h）在主机 GCC 上编译运行，
+# 覆盖串口协议、电机编码器映射、三环控制、IMU 校准、PID、Mahony。
+#
+# 不涉及 Keil、TI SDK 和任何硬件，push 就能跑。
+
+name: firmware host tests
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'firmware/**'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'firmware/**'
+  workflow_dispatch:
+
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 工具版本
+        run: |
+          gcc --version | head -1
+          python3 --version
+
+      - name: 跑测试
+        working-directory: firmware
+        run: |
+          set -e
+          for t in \
+            tests/run_uart_tests.py \
+            tests/run_drive_tests.py \
+            tests/run_imu_tests.py \
+            tests/run_pid_tests.py \
+            tests/run_mahony_tests.py \
+            tests/test_telemetry_codec.py
+          do
+            echo "::group::$t"
+            python3 "$t"
+            echo "::endgroup::"
+          done
+          echo "全部通过"
