@@ -165,7 +165,7 @@ robocopy .\firmware C:\ti\mspm0_sdk_2_09_00_00\firmware /E /XD Objects Listings 
 | 导航流程与参数 | [`docs/05-导航.md`](docs/05-导航.md) |
 | 串口协议（上行 36 B） | [`docs/06-协议-上行M0到香橙派.md`](docs/06-协议-上行M0到香橙派.md) |
 | 串口协议（下行 0x02/0x01） | [`docs/07-协议-下行香橙派到M0.md`](docs/07-协议-下行香橙派到M0.md) |
-| 车身尺寸、轮距标定 | [`docs/08-参数与标定.md`](docs/08-参数与标定.md) |
+| 参数总表与标定流程（换车体也适用） | [`docs/08-参数与标定.md`](docs/08-参数与标定.md) |
 | 日常操作（给用车的人） | [`docs/09-日常操作手册.md`](docs/09-日常操作手册.md) |
 | 出问题了先看这里 | [`docs/10-故障排查.md`](docs/10-故障排查.md) |
 | 为什么这么设计 | [`docs/dev-log/`](docs/dev-log/) |
