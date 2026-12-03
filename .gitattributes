@@ -28,3 +28,10 @@ package.xml    text eol=lf
 *.jpg binary
 *.pdf binary
 *.zip binary
+
+# 3D 模型（3D 打印文件，ZIP 容器，不能按文本处理）
+*.3mf  binary
+*.stl  binary
+*.step binary
+*.stp  binary
+*.obj  binary
