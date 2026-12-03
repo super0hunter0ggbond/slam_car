@@ -55,7 +55,6 @@ slam_car/
 ├─ README.md                 本文件：总览与快速开始
 ├─ THIRD_PARTY.md            第三方组件来源与许可
 ├─ docs/                     全部文档，见 §7 索引
-│   └─ dev-log/              开发过程记录（决策、验证、测量模板）
 ├─ firmware/                 MSPM0 固件（Keil 工程 + 分层源码）
 │   ├─ app/  driver/  math/  应用层 / 驱动层 / PID·Mahony 算法
 │   ├─ keil/                 Keil 工程、启动文件、分散加载
@@ -168,7 +167,7 @@ robocopy .\firmware C:\ti\mspm0_sdk_2_09_00_00\firmware /E /XD Objects Listings 
 | 参数总表与标定流程（换车体也适用） | [`docs/08-参数与标定.md`](docs/08-参数与标定.md) |
 | 日常操作（给用车的人） | [`docs/09-日常操作手册.md`](docs/09-日常操作手册.md) |
 | 出问题了先看这里 | [`docs/10-故障排查.md`](docs/10-故障排查.md) |
-| 为什么这么设计 | [`docs/dev-log/`](docs/dev-log/) |
+| 系统镜像、预装软件 | [`docs/11-镜像与预装软件.md`](docs/11-镜像与预装软件.md) |
 
 ---
 

@@ -45,3 +45,9 @@ maps/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# ── 香橙派系统镜像（1.5 GB，不入库；放 03_Resources 或本机自备）──
+/orangepimirror/
+
+# ── 预装软件（第三方二进制，不入库；版本与获取方式见 docs/11）──
+/预装软件/
