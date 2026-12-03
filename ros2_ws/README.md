@@ -36,7 +36,11 @@ sudo apt install ros-humble-slam-toolbox ros-humble-navigation2 ros-humble-nav2-
   libpcap-dev libpcl-dev python3-serial
 ```
 
-或 `../tools/setup_pi.sh` 一次装完并编译。
+完整依赖清单（含 `nav2_rviz_plugins`、`diagnostic_updater` 等）见 [`../docs/02-环境搭建.md`](../docs/02-环境搭建.md) §2.1，或直接：
+
+```bash
+cd ~/slam_car/ros2_ws && rosdep install --from-paths src --ignore-src -r -y
+```
 
 ## 常用命令
 

@@ -6,6 +6,9 @@
 >
 > ⚠️ 本文中的工程路径 `D:\My_Document\01_Project\slam_car\M0\00_Execute_car` 是开发机上的原位置，
 > 在本仓库里对应 `firmware/`；`.backups/*.zip` 是作者本地的历史快照，**没有随仓库发布**。
+>
+> ⚠️ 下文中提到的 `tests/run_*.py`、`tests/mock_*.h`、`tools/chassis_telemetry.py`、`keil/*_build.log`
+> **已不在本仓库中**（发布时移除）。它们是当时验证过程的记录，保留原文作为证据，按它们复现需要向作者索取。
 
 ---
 
@@ -179,7 +182,7 @@ INT2 本阶段不接；PB14 是原 BMI088 的第二片选，本次不使用。�
 
 - 默认UART2每10ms尝试发送36字节V1帧：AA55、类型81h、载荷长度1Dh、序号、flags、打包时间、当前车头左右累计编码器、六轴、编码器/IMU数据年龄及CRC16。
 - 完整字段/状态/单位/时间语义/黄金帧/原控轮协议/ROS对接步骤见 [06-协议-上行M0到香橙派.md](../docs/06-协议-上行M0到香橙派.md)。以该文档的36字节格式为准。
-- [tools/chassis_telemetry.py](tools/chassis_telemetry.py) 提供可复用增量解码器及默认只读的命令行程序；不自动控制电机。
+- 当时另有一个 `tools/chassis_telemetry.py`（可复用增量解码器 + 只读命令行，不控制电机），**未随仓库发布**；等价实现见 `../ros2_ws/src/serial_bridge_mcu`。
 - 线上陀螺仪为校准后的0.01°/s定点量，不是原始LSB；范围−327.68~327.67°/s，溢出置标志。加速度为原始LSB，0.000244g/LSB，保留重力。校准前需看flags，不能把未校准数据用于正常融合。
 - 遥测只读编码器和IMU的现有快照。UART整帧入队，空间不足丢整帧；复制开中断，发布队列头为短临界区，不等待发送完成、不补发过期时隙。
 - Watch观察app_telemetry_state；app_telemetry_enabled写0暂停。原下行11字节速度命令、左右映射及250ms超时停车不变。

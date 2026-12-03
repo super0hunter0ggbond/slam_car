@@ -29,7 +29,7 @@
 | 内容 | `source/ti/driverlib`（DriverLib）、`source/third_party/CMSIS`、`source/ti/iqmath` 等 |
 | 许可 | TI 的 MSPM0 SDK 许可协议（安装时同意），允许配合 TI 器件使用 |
 | 获取 | <https://www.ti.com/tool/MSPM0-SDK> |
-| 说明 | 复刻者自行下载后，用 `tools/deploy_to_sdk.*` 把 `firmware/` 铺进去 |
+| 说明 | 复刻者自行下载后，把 `firmware/` 整个复制到 SDK 根下（步骤见 `docs/02-环境搭建.md` §4.4） |
 
 `firmware/empty.c` 保留了 TI 示例工程的文件头（BSD-3-Clause 声明），这是 SDK 模板自带的，**不要删**。
 

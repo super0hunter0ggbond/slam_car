@@ -56,10 +56,9 @@ slam_car/
 ├─ THIRD_PARTY.md            第三方组件来源与许可
 ├─ docs/                     全部文档，见 §7 索引
 │   └─ dev-log/              开发过程记录（决策、验证、测量模板）
-├─ firmware/                 MSPM0 固件（Keil 工程 + 分层源码 + 主机侧测试）
+├─ firmware/                 MSPM0 固件（Keil 工程 + 分层源码）
 │   ├─ app/  driver/  math/  应用层 / 驱动层 / PID·Mahony 算法
 │   ├─ keil/                 Keil 工程、启动文件、分散加载
-│   ├─ tests/                主机 GCC 模拟测试（不需要硬件）
 │   ├─ empty.c  empty.syscfg 主循环与 SysConfig 配置
 │   └─ syscfg.bat            SysConfig 命令行封装（供 Keil 预编译调用）
 ├─ ros2_ws/                  香橙派上的 colcon 工作空间
@@ -70,7 +69,6 @@ slam_car/
 │       ├─ robot_description/  URDF：各部件安装位置与 TF
 │       ├─ robot_teleop/       手柄 → /cmd_vel
 │       └─ robot_bringup/      一键建图/导航 launch + 参数 + RViz 配置
-└─ tools/                    环境搭建与部署脚本
 ```
 
 **不入库的东西**（`.gitignore` 已排除，原因见 `docs/02-环境搭建.md`）：
@@ -107,9 +105,11 @@ slam_car/
 ```bash
 # 前置：Ubuntu 22.04，已装 ROS 2 Humble（没装的话见 docs/02-环境搭建.md §2）
 git clone <你的仓库地址> ~/slam_car
-cd ~/slam_car && ./tools/setup_pi.sh          # 装依赖 + colcon build + 自检
+cd ~/slam_car/ros2_ws
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
 
-source ~/slam_car/ros2_ws/install/setup.bash
+source install/setup.bash
 ros2 launch robot_bringup slam.launch.py rviz:=true      # 建图
 # 另开终端保存地图
 ros2 run nav2_map_server map_saver_cli -f ~/maps/my_map
@@ -117,15 +117,20 @@ ros2 run nav2_map_server map_saver_cli -f ~/maps/my_map
 ros2 launch robot_bringup navigation.launch.py rviz:=true map:=$HOME/maps/my_map.yaml
 ```
 
+依赖包清单和逐条安装命令见 [`docs/02-环境搭建.md`](docs/02-环境搭建.md) §2.1。
+
 ### 5.2 下位机（MSPM0G3507）
 
 ```powershell
 # 1) 下载 TI MSPM0 SDK 2.09.00.00，解压到任意目录，例如 C:\ti\mspm0_sdk_2_09_00_00
-# 2) 把仓库里的 firmware/ 铺进 SDK 根（Keil 的相对路径依赖这个位置）
-.\tools\deploy_to_sdk.ps1 -SdkPath C:\ti\mspm0_sdk_2_09_00_00 -RepoPath .
+# 2) 把仓库里的 firmware/ 整个复制进 SDK 根，保持目录名不变：
+robocopy .\firmware C:\ti\mspm0_sdk_2_09_00_00\firmware /E /XD Objects Listings __pycache__ /XF *.uvguix.* *.bak *.map *.log
+#    （Linux/WSL 等价：rsync -a --delete firmware/ /opt/ti/mspm0_sdk_2_09_00_00/firmware/）
 # 3) Keil 打开 <SDK>\firmware\keil\empty_LP_MSPM0G3507_nortos_keil.uvprojx
 #    编译 → 烧录（SWD：PA19 SWDIO / PA20 SWCLK）
 ```
+
+⚠️ 复制后 `firmware/` 必须在 SDK 根下**第 1 层**、`keil/` 在第 2 层，否则 `..\..\source` 和 `syscfg.bat` 都会失败（见 §6 第 1 条）。
 
 固件编译、SysConfig 生成、Watch 调试变量见 [`docs/03-固件编译与烧录.md`](docs/03-固件编译与烧录.md)。
 
@@ -167,35 +172,17 @@ ros2 launch robot_bringup navigation.launch.py rviz:=true map:=$HOME/maps/my_map
 
 ---
 
-## 8. 主机侧测试（不需要硬件）
-
-固件带一套用主机 GCC 跑的模拟测试，**在 Windows/Linux 上不接板子也能验证逻辑**：
-
-```bash
-cd firmware
-python tests/run_uart_tests.py       # 三路串口队列、协议解包、CRC
-python tests/run_drive_tests.py      # 电机/编码器映射、三环控制、限幅
-python tests/run_imu_tests.py        # SPI 时序、零偏校准、姿态
-python tests/run_pid_tests.py        # 位置式/增量式 PID
-python tests/run_mahony_tests.py     # Mahony 姿态融合
-python tests/test_telemetry_codec.py # 36 B 遥测帧编解码
-```
-
-需要 PATH 里有 `gcc`（GCC 10+，用到 `-fanalyzer`）。当前状态：6 套全部 PASS（见 `.github/workflows/`）。
-
----
-
-## 9. 许可与第三方
+## 8. 许可与第三方
 
 - 本项目代码：**Apache-2.0**，见 [`LICENSE`](LICENSE)。
 - 第三方组件（镭神雷达驱动、TI SDK、TI DriverLib、CMSIS、厂商资料）来源与许可见 [`THIRD_PARTY.md`](THIRD_PARTY.md)，**不在本项目授权范围内**。
 
 ---
 
-## 10. 已知不足 / 可以接着做
+## 9. 已知不足 / 可以接着做
 
 - [ ] 雷达振动导致 IMU 校准失败：让下位机用时间窗均值判断静止，或给雷达加减振垫。
 - [ ] 慢速转向（< 45 °/s）能否稳定，待测；结果决定 Nav2 能否用更小的转向速度。
 - [ ] `yaw` 无磁力计参考，长时间会漂移；建图回环后靠 slam_toolbox 纠正。
-- [ ] 地图文件未纳入版本管理，建议后续用 `tools/` 里的脚本导出/导入。
+- [ ] 地图文件未纳入版本管理（记录真实环境、体积大），需要时随车拷贝 `~/maps/*.yaml` + `*.pgm`。
 - [ ] 缺少仿真（Gazebo）链路，改参数只能上实车验证。
