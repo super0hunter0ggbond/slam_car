@@ -1,6 +1,12 @@
-<#
+﻿<#
 .SYNOPSIS
     把仓库里的 firmware/ 铺进 TI MSPM0 SDK 根目录，让 Keil 的 ..\..\source 相对路径能解析。
+
+.NOTES
+    本文件必须保存为 UTF-8 with BOM。
+    Windows PowerShell 5.1 对无 BOM 的 .ps1 会按系统 ANSI(GBK) 解析，中文注释直接导致语法错误。
+    若提示"未对文件进行数字签名"：
+        powershell -ExecutionPolicy Bypass -File .\tools\deploy_to_sdk.ps1 -SdkPath C:\ti\mspm0_sdk_2_09_00_00
 
 .DESCRIPTION
     Keil 工程的包含路径是 ..\..\source\...，syscfg.bat 还会从工程目录逐级向上找
